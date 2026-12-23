@@ -13,5 +13,14 @@ To that end, it follows a design similar to webapps:
 
 The flow of data is as follows:
 - Data is read by a reader
-- Using Pydantic, the data is validated and transformed into a Pydantic model
+- Using Pydantic, the data is validated and transformed into a Pydantic model 
 - Models are passed into calculations. They are converted to dataframes before performing any calculations.
+
+## Adding more metrics
+
+Adding metrics is done by:
+1. Converting models into pandas dataframes
+2. Writing the calculation functions for the metrics
+
+## Assumptions
+1. The amount of customers/subscriptions are small enough that they do not have to be streamed or chunked 
