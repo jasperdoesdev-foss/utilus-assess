@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from utilus_assessment.services.customer_reader import CustomerFileReader
+from utilus_assessment.services.readers.customer_reader import CustomerFileReader
 
 
 def test_customer_reader():

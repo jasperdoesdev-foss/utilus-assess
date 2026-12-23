@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from utilus_assessment.services.subscription_reader import SubscriptionFileReader
+from utilus_assessment.services.readers.subscription_reader import SubscriptionFileReader
 
 
 def test_subscription_reader():
