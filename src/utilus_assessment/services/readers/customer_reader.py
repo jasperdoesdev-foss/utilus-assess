@@ -1,5 +1,4 @@
 import logging
-from abc import ABCMeta
 import csv
 
 import pydantic
@@ -20,14 +19,28 @@ class CustomerFileReader:
         "signup_date", and "country"
 
         Improperly formatted customers (e.g. invalid dates) are logged and discarded.
+
+        Rows repeating a customer_id seen earlier in the file are also logged and
+        discarded: the first occurrence wins, so each customer_id appears exactly
+        once in the result.
         """
-        customers = []
+        customers: dict[str, Customer] = {}
         with open(self._file_path, "r") as file:
             reader = csv.DictReader(file)
             for row in reader:
                 try:
-                    customers.append(Customer(**row))
+                    customer = Customer(**row)
                 except pydantic.ValidationError:
                     logging.exception(f"Failed to parse customer: {row}")
+                    continue
 
-        return customers
+                if customer.customer_id in customers:
+                    logging.warning(
+                        f"Discarding duplicate customer_id "
+                        f"{customer.customer_id!r}: {row}"
+                    )
+                    continue
+
+                customers[customer.customer_id] = customer
+
+        return list(customers.values())
