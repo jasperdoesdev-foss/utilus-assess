@@ -1,0 +1,17 @@
+[project]
+name = "utilus_assessment"
+version = "0.1.0"
+description = "Python assessment for Utilus"
+readme = "README.md"
+authors = [
+    { name = "jasper-does-dev", email = "jasperdoesdev@gmail.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+# TODO
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
