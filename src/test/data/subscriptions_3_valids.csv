@@ -1,0 +1,4 @@
+customer_id,start_date,end_date,plan,monthly_price
+C001,2024-01-02,2024-03-31,basic,30
+C002,2024-01-11,2024-02-10,basic,25
+C003,2024-01-27,2024-02-28,baisc,30

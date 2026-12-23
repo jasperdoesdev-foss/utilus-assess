@@ -7,13 +7,7 @@ import pydantic
 from utilus_assessment.models.customers import Customer
 
 
-class CustomerReader(metaclass=ABCMeta):
-
-    def read(self):
-        pass
-
-
-class CustomerFileReader(CustomerReader):
+class CustomerFileReader:
 
     def __init__(self, file_path):
         self._file_path = file_path
@@ -33,7 +27,7 @@ class CustomerFileReader(CustomerReader):
             for row in reader:
                 try:
                     customers.append(Customer(**row))
-                except pydantic.ValidationError as e:
-                    logging.error(f"Failed to parse customer: {row}")
+                except pydantic.ValidationError:
+                    logging.exception(f"Failed to parse customer: {row}")
 
         return customers
