@@ -15,6 +15,7 @@ The flow of data is as follows:
 - Data is read by a reader
 - Using Pydantic, the data is validated and transformed into a Pydantic model 
 - Models are passed into calculations. They are converted to dataframes before performing any calculations.
+- The performed calculations are returned and can be saved in a json file.
 
 ## Adding more metrics
 

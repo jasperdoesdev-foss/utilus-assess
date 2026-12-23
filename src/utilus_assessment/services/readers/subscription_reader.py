@@ -40,6 +40,6 @@ class SubscriptionFileReader:
                             f"Malformed required field in {self._file_path}: {row}"
                         )
                         raise
-                    logging.exception(f"Failed to parse subscription: {row}")
+                    logging.warning(f"Failed to parse subscription: {row}")
 
         return subscriptions

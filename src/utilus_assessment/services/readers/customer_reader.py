@@ -43,7 +43,7 @@ class CustomerFileReader:
                             f"Malformed required field in {self._file_path}: {row}"
                         )
                         raise
-                    logging.exception(f"Failed to parse customer: {row}")
+                    logging.warning(f"Failed to parse customer: {row}")
                     continue
 
                 if customer.customer_id in customers:

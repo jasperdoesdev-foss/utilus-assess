@@ -1,16 +1,6 @@
+import sys
 
-import logging
-logging.basicConfig(level=logging.INFO)
-
-
-def main():
-    from utilus_assessment.services.readers.customer_reader import CustomerFileReader
-    reader = CustomerFileReader(
-        "../../input_data/customers.csv",
-    )
-    customers = reader.read()
-    print(customers)
-
+from utilus_assessment.cli import main
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
