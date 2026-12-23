@@ -4,7 +4,11 @@ import csv
 import pydantic
 
 from utilus_assessment.models.customers import Customer
+from utilus_assessment.services.readers.errors import fields_with_errors
 from utilus_assessment.services.readers.rows import blanks_to_none
+
+
+_REQUIRED_FIELDS = frozenset({"customer_id", "signup_date"})
 
 
 class CustomerFileReader:
@@ -19,7 +23,9 @@ class CustomerFileReader:
         The file is expected to by in csv format, with headers "customer_id",
         "signup_date", and "country"
 
-        Improperly formatted customers (e.g. invalid dates) are logged and discarded.
+        A malformed required field (customer_id, signup_date) is an error in the
+        file itself: it is logged and raised, so reading fails. Rows that are
+        improperly formatted in any other field are logged and discarded.
 
         Rows repeating a customer_id seen earlier in the file are logged and treated
         as corrections: the last occurrence wins, so each customer_id appears exactly
@@ -31,7 +37,12 @@ class CustomerFileReader:
             for row in reader:
                 try:
                     customer = Customer(**blanks_to_none(row))
-                except pydantic.ValidationError:
+                except pydantic.ValidationError as error:
+                    if fields_with_errors(error) & _REQUIRED_FIELDS:
+                        logging.error(
+                            f"Malformed required field in {self._file_path}: {row}"
+                        )
+                        raise
                     logging.exception(f"Failed to parse customer: {row}")
                     continue
 

@@ -2,6 +2,9 @@ import datetime
 import logging
 from pathlib import Path
 
+import pydantic
+import pytest
+
 from utilus_assessment.services.readers.customer_reader import CustomerFileReader
 
 
@@ -47,3 +50,14 @@ def test_customer_reader_reads_blank_country_as_none():
     assert customers[0].country == "NL"
     assert customers[1].country is None
     assert customers[2].country is None
+
+
+def test_customer_reader_fails_on_malformed_signup_date():
+    reader = CustomerFileReader(
+        str(
+            Path(__file__).parent / "data" / "customers_malformed_signup_date.csv"
+        )
+    )
+
+    with pytest.raises(pydantic.ValidationError):
+        reader.read()

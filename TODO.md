@@ -1,5 +1,6 @@
 TODOs:
-- Date validations for subscriptions
+- Date ordering validations for subscriptions
+- Validate plan string as enum
 
 NTH:
 - Generics for the reader classes
