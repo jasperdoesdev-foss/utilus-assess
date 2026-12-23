@@ -10,3 +10,8 @@ Python assessment for Utilus
 - Please show your work. If you use AI tools (ChatGPT, Copilot, Codex, etc.), include the relevant chat logs or prompts in the GitHub repository you submit.
 - You are free to make and document any assumptions needed to keep the assignment moving.
 - Keep commit history clean; we will check the last commit timestamp.
+
+## Context
+
+You are building a small data analytics tool for a subscription SaaS product. The business wants a simple way to compute a few key metrics from exported CSV files.
+
