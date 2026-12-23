@@ -20,9 +20,9 @@ class CustomerFileReader:
 
         Improperly formatted customers (e.g. invalid dates) are logged and discarded.
 
-        Rows repeating a customer_id seen earlier in the file are also logged and
-        discarded: the first occurrence wins, so each customer_id appears exactly
-        once in the result.
+        Rows repeating a customer_id seen earlier in the file are logged and treated
+        as corrections: the last occurrence wins, so each customer_id appears exactly
+        once in the result. The customer keeps the position of its first appearance.
         """
         customers: dict[str, Customer] = {}
         with open(self._file_path, "r") as file:
@@ -36,10 +36,9 @@ class CustomerFileReader:
 
                 if customer.customer_id in customers:
                     logging.warning(
-                        f"Discarding duplicate customer_id "
+                        f"Overwriting earlier entry for duplicate customer_id "
                         f"{customer.customer_id!r}: {row}"
                     )
-                    continue
 
                 customers[customer.customer_id] = customer
 

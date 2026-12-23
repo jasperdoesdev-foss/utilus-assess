@@ -24,3 +24,4 @@ Adding metrics is done by:
 
 ## Assumptions
 1. The amount of customers/subscriptions are small enough that they do not have to be streamed or chunked 
+2. Duplicates: a single client can only register once. Duplicates are errors. We assume to keep the last.
