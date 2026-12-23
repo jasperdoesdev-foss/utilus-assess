@@ -4,6 +4,7 @@ import csv
 import pydantic
 
 from utilus_assessment.models.subscriptions import Subscription
+from utilus_assessment.services.readers.rows import blanks_to_none
 
 
 
@@ -27,7 +28,7 @@ class SubscriptionFileReader:
             reader = csv.DictReader(file)
             for row in reader:
                 try:
-                    subscriptions.append(Subscription(**row))
+                    subscriptions.append(Subscription(**blanks_to_none(row)))
                 except pydantic.ValidationError:
                     logging.exception(f"Failed to parse customer: {row}")
 

@@ -4,6 +4,7 @@ import csv
 import pydantic
 
 from utilus_assessment.models.customers import Customer
+from utilus_assessment.services.readers.rows import blanks_to_none
 
 
 class CustomerFileReader:
@@ -29,7 +30,7 @@ class CustomerFileReader:
             reader = csv.DictReader(file)
             for row in reader:
                 try:
-                    customer = Customer(**row)
+                    customer = Customer(**blanks_to_none(row))
                 except pydantic.ValidationError:
                     logging.exception(f"Failed to parse customer: {row}")
                     continue

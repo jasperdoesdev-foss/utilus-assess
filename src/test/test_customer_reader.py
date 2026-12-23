@@ -32,3 +32,18 @@ def test_customer_reader_last_duplicate_id_wins(caplog):
     assert customers[1].signup_date == datetime.date(2024, 6, 6)
     assert customers[1].country == "SE"
     assert sum("duplicate customer_id" in message for message in caplog.messages) == 2
+
+
+def test_customer_reader_reads_blank_country_as_none():
+    reader = CustomerFileReader(
+        str(
+            Path(__file__).parent / "data" / "customers_blank_country.csv"
+        )
+    )
+
+    customers = reader.read()
+
+    assert len(customers) == 3
+    assert customers[0].country == "NL"
+    assert customers[1].country is None
+    assert customers[2].country is None
