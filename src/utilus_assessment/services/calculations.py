@@ -1,9 +1,11 @@
 import pandas as pd
 
+from utilus_assessment.models.customers import Customer
 from utilus_assessment.models.subscriptions import Subscription
 from utilus_assessment.services.converters import to_dataframe
 
 _RENEWAL_WINDOW = pd.Timedelta(days=30)
+_RETENTION_HORIZON = pd.DateOffset(months=3)
 
 
 def _active_months(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
@@ -148,3 +150,53 @@ def calculate_churned_customers_by_month(
         (month.year, month.month): int(churned_per_month.get(month, 0))
         for month in _month_range(*_active_months(frame))
     }
+
+
+def calculate_signup_cohorts(
+    customers: list[Customer], subscriptions: list[Subscription]
+) -> pd.DataFrame:
+    """Groups customers into signup month cohorts and measures 3 month retention.
+
+    Returns a frame indexed by signup month, with the columns cohort_size,
+    active_after_3_months (customers holding a subscription that is active on the
+    day exactly 3 months after their own signup_date) and retention_rate_3m.
+
+    Months in which nobody signed up have no cohort, so they are absent rather
+    than present with a size of 0.
+    """
+    customer_frame = to_dataframe(customers, Customer)
+    subscription_frame = to_dataframe(subscriptions, Subscription)
+
+    if customer_frame.empty:
+        return pd.DataFrame(
+            columns=["cohort_size", "active_after_3_months", "retention_rate_3m"],
+            index=pd.PeriodIndex([], freq="M", name="signup_month"),
+        )
+
+    customer_frame = customer_frame.assign(
+        signup_month=customer_frame["signup_date"].dt.to_period("M"),
+        checkpoint=customer_frame["signup_date"] + _RETENTION_HORIZON,
+    )
+
+    pairs = customer_frame.merge(subscription_frame, on="customer_id", how="left")
+    active = (pairs["start_date"] <= pairs["checkpoint"]) & (
+        pairs["end_date"].isna() | (pairs["end_date"] >= pairs["checkpoint"])
+    )
+    active_customer_ids = pairs.loc[active, "customer_id"].unique()
+
+    cohorts = (
+        customer_frame.assign(
+            retained=customer_frame["customer_id"].isin(active_customer_ids)
+        )
+        .groupby("signup_month")
+        .agg(
+            cohort_size=("customer_id", "size"),
+            active_after_3_months=("retained", "sum"),
+        )
+        .astype(int)
+    )
+    cohorts["retention_rate_3m"] = (
+        cohorts["active_after_3_months"] / cohorts["cohort_size"]
+    )
+
+    return cohorts
